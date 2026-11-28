@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name="com.example.app_assala.AsalaApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.AppAssala">
+
+        <!-- Splash Activity as Launcher -->
+        <activity
+            android:name="com.example.app_assala.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppAssala">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Main Activity as Secondary Launcher Fallback -->
+        <activity
+            android:name="com.example.app_assala.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="com.example.app_assala.AuthActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.MarketplaceActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.ProductDetailActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.CartActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.CheckoutActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.ArtisanDashboardActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.AddEditProductActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.AdminDashboardActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.ProfileActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.OrderTrackingActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.CultureActivity" android:exported="false" />
+        <activity android:name="com.example.app_assala.ChatActivity" android:exported="false" />
+
+    </application>
+
+</manifest>

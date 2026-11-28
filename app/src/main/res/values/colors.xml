@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modern Asala palette: deep blue, warm terracotta and soft neutrals -->
+    <color name="sahara_gold">#D77958</color>
+    <color name="sahara_gold_dark">#A94F37</color>
+    <color name="terracotta">#B8543D</color>
+    <color name="terracotta_light">#D77958</color>
+    <color name="oasis_green">#19364A</color>
+    <color name="oasis_green_light">#31586B</color>
+
+    <!-- Fond Porcelain & Cartes Blanches -->
+    <color name="sand_background">#F5F6F8</color>
+    <color name="sand_surface">#EBEEF2</color>
+    <color name="card_border">#DCE2E8</color>
+
+    <!-- Typographie Haute Lisibilité -->
+    <color name="text_dark">#17232D</color>
+    <color name="text_muted">#586875</color>
+    <color name="text_light">#F8FAFC</color>
+
+    <!-- Badges Luxe -->
+    <color name="authenticity_gold">#C47A3C</color>
+    <color name="authenticity_badge_bg">#F5E6D7</color>
+    <color name="status_pending">#B96A35</color>
+    <color name="status_preparing">#31586B</color>
+    <color name="status_shipped">#72558C</color>
+    <color name="status_delivered">#327A61</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

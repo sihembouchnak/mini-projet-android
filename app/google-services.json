@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "58267085923",
+    "project_id": "asala-tataouine",
+    "storage_bucket": "asala-tataouine.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:58267085923:android:61f4f641532fd75b5f9c56",
+        "android_client_info": {
+          "package_name": "com.example.app_assala"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDK7Tyi-RkBHVqUcyUI6Niau__HY6KFAOk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

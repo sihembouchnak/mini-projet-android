@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.AppAssala" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/oasis_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/authenticity_badge_bg</item>
+        <item name="colorOnPrimaryContainer">@color/text_dark</item>
+
+        <item name="colorSecondary">@color/sahara_gold</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorTertiary">@color/terracotta</item>
+
+        <item name="android:colorBackground">@color/sand_background</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/text_dark</item>
+        <item name="colorOutline">@color/card_border</item>
+
+        <item name="android:statusBarColor">@color/oasis_green</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/oasis_green</item>
+    </style>
+
+    <style name="Theme.AppAssala" parent="Base.Theme.AppAssala" />
+
+    <style name="Widget.Asala.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/oasis_green</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.Asala.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/oasis_green</item>
+        <item name="android:textColor">@color/oasis_green</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+</resources>

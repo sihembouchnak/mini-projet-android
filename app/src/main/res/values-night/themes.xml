@@ -1,0 +1,20 @@
+<resources>
+    <style name="Base.Theme.AppAssala" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/oasis_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/authenticity_badge_bg</item>
+        <item name="colorOnPrimaryContainer">@color/text_dark</item>
+        <item name="colorSecondary">@color/sahara_gold</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorTertiary">@color/terracotta</item>
+        <item name="android:colorBackground">@color/sand_background</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/text_dark</item>
+        <item name="colorOutline">@color/card_border</item>
+        <item name="android:statusBarColor">@color/oasis_green</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/oasis_green</item>
+    </style>
+
+    <style name="Theme.AppAssala" parent="Base.Theme.AppAssala" />
+</resources>

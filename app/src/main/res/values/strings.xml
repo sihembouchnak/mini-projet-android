@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Asala أصالة</string>
+    <string name="app_subtitle">Mémoire Vivante du Sud Tunisien</string>
+    <string name="tagline">L\'authenticité de Tozeur, Tataouine, Gabès et Douz à votre portée</string>
+
+    <!-- Rôles -->
+    <string name="role_client">Client</string>
+    <string name="role_artisan">Artisan du Sud</string>
+    <string name="role_admin">Administrateur</string>
+
+    <!-- Régions du Sud -->
+    <string name="region_tozeur">Tozeur (Oasis &amp; Dattes)</string>
+    <string name="region_tataouine">Tataouine (Ksour &amp; Margoum)</string>
+    <string name="region_gabes">Gabès (Oasis &amp; Henna)</string>
+    <string name="region_douz">Douz (Porte du Désert)</string>
+
+    <string name="video_title">Découvrez aussi notre vidéo</string>
+    <string name="video_description">Touchez pour la regarder sur Facebook</string>
+    <string name="video_play">Lire la vidéo</string>
+    <string name="video_unavailable">Impossible d’ouvrir le lien vidéo.</string>
+    <string name="auth_unavailable">La connexion sécurisée n’est pas encore configurée. Utilisez l’accès démo local.</string>
+    <string name="auth_demo_notice">Mode démo : les données restent locales et ne sont pas synchronisées.</string>
+    <string name="access_denied">Accès réservé à un compte autorisé.</string>
+    <string name="back_accessibility">Retour</string>
+    <string name="culture_image">Illustration du patrimoine</string>
+    <string name="cart_accessibility">Ouvrir le panier</string>
+    <string name="profile_accessibility">Ouvrir le profil</string>
+    <string name="hero_image_accessibility">Photo du patrimoine du Sud tunisien</string>
+</resources>
