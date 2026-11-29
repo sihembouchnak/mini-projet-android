@@ -492,7 +492,13 @@ public class AuthActivity extends AppCompatActivity {
         );
 
         FirebaseManager.getInstance().setCurrentUser(adminProfile);
-        saveProfileAndOpenMarketplace(adminProfile, "Actif", "Connexion administrateur réussie.");
+        firestore.collection("Users").document(adminProfile.getUid())
+                .set(new UserProfile(adminProfile, "Actif").toMap(), SetOptions.merge())
+                .addOnCompleteListener(this, profileTask -> {
+                    setLoading(false);
+                    Toast.makeText(this, "Connexion administrateur réussie.", Toast.LENGTH_LONG).show();
+                    navigateByRole("admin");
+                });
     }
 
     private void rejectSession(String message) {
