@@ -80,6 +80,16 @@ public class CheckoutActivity extends AppCompatActivity {
         firestore.runTransaction(transaction -> createOrderTransaction(
                         transaction, firestore, orderReference, cart, user, address, phone))
                 .addOnCompleteListener(task -> {
+                    binding.btnConfirmOrder.setEnabled(true);
+                    if (!task.isSuccessful()) {
+                        Exception error = task.getException();
+                        String message = error != null && error.getMessage() != null
+                                && !error.getMessage().trim().isEmpty()
+                                ? error.getMessage()
+                                : "Impossible d’enregistrer la commande.";
+                        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     FirebaseManager.getInstance().clearCart();
                     Toast.makeText(this, "Commande enregistrée avec succès !", Toast.LENGTH_LONG).show();
                     Intent intent = new Intent(this, OrderTrackingActivity.class);

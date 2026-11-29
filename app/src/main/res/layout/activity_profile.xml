@@ -29,10 +29,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="3dp"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="6dp"
             app:layout_constraintTop_toBottomOf="@id/btnBack"
-            app:strokeColor="@color/card_border">
+            app:cardBackgroundColor="@color/brand_navy"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -46,7 +47,9 @@
                     android:layout_width="88dp"
                     android:layout_height="88dp"
                     android:src="@drawable/ic_authenticity"
-                    app:tint="@color/sahara_gold" />
+                    android:background="@drawable/bg_logo_circle"
+                    android:padding="16dp"
+                    app:tint="@color/brand_cyan" />
 
                 <TextView
                     android:id="@+id/tvProfileName"
@@ -54,7 +57,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="Utilisateur Asala"
-                    android:textColor="@color/text_dark"
+                    android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -64,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Client • Région Sud"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/text_light"
                     android:textSize="14sp" />
 
             </LinearLayout>
@@ -78,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="20dp"
-            android:text="🛠️ Accéder à mon Espace / Dashboard"
+            android:text="Accéder à mon espace"
             android:textSize="15sp"
             android:visibility="gone"
             app:layout_constraintTop_toBottomOf="@id/cardProfile" />
@@ -90,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="16dp"
-            android:text="📦 Suivre Mes Commandes"
+            android:text="Suivre mes commandes"
             android:textSize="16sp"
             app:layout_constraintTop_toBottomOf="@id/btnOpenDashboard" />
 
@@ -100,7 +103,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="16dp"
-            android:text="🔄 Déconnexion / Changer de compte"
+            android:text="Changer de compte"
             android:textSize="15sp"
             app:layout_constraintTop_toBottomOf="@id/btnTrackOrders" />
 

@@ -56,6 +56,8 @@ public class AuthActivity extends AppCompatActivity {
             updateUiMode();
         });
 
+        binding.tvForgotPassword.setOnClickListener(v -> sendPasswordReset());
+
         if (auth.getCurrentUser() != null) {
             checkCurrentSession(auth.getCurrentUser());
         }
@@ -101,6 +103,7 @@ public class AuthActivity extends AppCompatActivity {
         binding.tilEmail.setError(null);
         binding.tilPassword.setError(null);
         binding.tilConfirmPassword.setError(null);
+        binding.tvForgotPassword.setVisibility(isLoginMode ? View.VISIBLE : View.GONE);
 
         if ("admin".equals(selectedPathway)) {
             isLoginMode = true;
@@ -285,8 +288,40 @@ public class AuthActivity extends AppCompatActivity {
                     }
                     setLoading(false);
                     Toast.makeText(this, welcomeMessage, Toast.LENGTH_LONG).show();
-                    startActivity(new Intent(this, MarketplaceActivity.class));
-                    finish();
+                    if ("artisan".equals(profile.getRole())
+                            && "En attente de validation".equals(accountStatus)) {
+                        FirebaseManager.getInstance().setCurrentUser(null);
+                        auth.signOut();
+                        isLoginMode = true;
+                        updateUiMode();
+                        binding.tvSubtitle.setText("Votre inscription artisan est en attente de validation");
+                        binding.etPassword.setText("");
+                        return;
+                    }
+                    navigateByRole(profile.getRole());
+                });
+    }
+
+    private void sendPasswordReset() {
+        String email = binding.etEmail.getText() == null
+                ? "" : binding.etEmail.getText().toString().trim();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            binding.tilEmail.setError("Saisissez votre adresse e-mail pour recevoir le lien.");
+            binding.etEmail.requestFocus();
+            return;
+        }
+        binding.tilEmail.setError(null);
+        setLoading(true);
+        auth.sendPasswordResetEmail(email)
+                .addOnSuccessListener(unused -> {
+                    setLoading(false);
+                    Toast.makeText(this,
+                            "Un lien de réinitialisation a été envoyé à " + email,
+                            Toast.LENGTH_LONG).show();
+                })
+                .addOnFailureListener(this, error -> {
+                    setLoading(false);
+                    showAuthError(error);
                 });
     }
 
@@ -460,6 +495,7 @@ public class AuthActivity extends AppCompatActivity {
     private void setLoading(boolean loading) {
         binding.btnSubmitAuth.setEnabled(!loading);
         binding.tvModeDemo.setEnabled(!loading);
+        binding.tvForgotPassword.setEnabled(!loading);
         binding.toggleGroupPathway.setEnabled(!loading);
     }
 
@@ -520,7 +556,14 @@ public class AuthActivity extends AppCompatActivity {
     }
 
     private void navigateByRole(String role) {
-        Intent intent = new Intent(this, MarketplaceActivity.class);
+        Intent intent;
+        if ("admin".equals(role)) {
+            intent = new Intent(this, AdminDashboardActivity.class);
+        } else if ("artisan".equals(role)) {
+            intent = new Intent(this, ArtisanDashboardActivity.class);
+        } else {
+            intent = new Intent(this, MarketplaceActivity.class);
+        }
         startActivity(intent);
         finish();
     }

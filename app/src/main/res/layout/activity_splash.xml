@@ -5,72 +5,165 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_gradient_sahara">
 
-    <!-- Asala Application Emblem Logo -->
-    <ImageView
-        android:id="@+id/ivDecoration"
-        android:layout_width="110dp"
-        android:layout_height="110dp"
-        android:layout_marginTop="80dp"
-        android:background="@drawable/bg_logo_circle"
-        android:padding="12dp"
-        android:src="@drawable/ic_asala_logo"
-        android:contentDescription="@string/app_name"
+    <View
+        android:id="@+id/viewGlowTop"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_marginTop="-150dp"
+        android:layout_marginEnd="-120dp"
+        android:background="@drawable/bg_splash_glow"
+        android:alpha="0.9"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginStart="-150dp"
+        android:layout_marginBottom="110dp"
+        android:background="@drawable/bg_splash_glow"
+        android:alpha="0.35"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvEdition"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:letterSpacing="0.22"
+        android:text="COLLECTION DU SUD"
+        android:textColor="@color/brand_cyan"
+        android:textSize="11sp"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/flSplashMark"
+        android:layout_width="168dp"
+        android:layout_height="168dp"
+        android:layout_marginTop="58dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvEdition">
+
+        <View
+            android:layout_width="168dp"
+            android:layout_height="168dp"
+            android:background="@drawable/bg_splash_orbit" />
+
+        <ImageView
+            android:id="@+id/ivDecoration"
+            android:layout_width="118dp"
+            android:layout_height="118dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_splash_logo"
+            android:contentDescription="@string/app_name"
+            android:padding="17dp"
+            android:src="@drawable/ic_asala_logo" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Asala أصالة"
+        android:layout_marginTop="18dp"
+        android:text="ASALA"
         android:textColor="@color/white"
-        android:textSize="40sp"
+        android:textSize="44sp"
+        android:letterSpacing="0.12"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivDecoration" />
+        app:layout_constraintTop_toBottomOf="@id/flSplashMark" />
 
     <TextView
-        android:id="@+id/tvTagline"
+        android:id="@+id/tvArabicName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Mémoire Vivante du Sud Tunisien"
-        android:textColor="@color/authenticity_badge_bg"
-        android:textSize="18sp"
+        android:layout_marginTop="-4dp"
+        android:text="أصالـة"
+        android:textColor="@color/terracotta_light"
+        android:textSize="21sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvAppName" />
 
     <TextView
-        android:id="@+id/tvRegions"
-        android:layout_width="wrap_content"
+        android:id="@+id/tvTagline"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Tozeur • Tataouine • Gabès • Douz"
-        android:textColor="@color/white"
-        android:textSize="14sp"
-        android:alpha="0.9"
+        android:layout_marginHorizontal="42dp"
+        android:layout_marginTop="26dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text="Le patrimoine tunisien rencontre l’avenir"
+        android:textColor="@color/text_light"
+        android:textSize="17sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTagline" />
+        app:layout_constraintTop_toBottomOf="@id/tvArabicName" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnEnterApp"
-        style="@style/Widget.Asala.Button"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginBottom="48dp"
-        android:backgroundTint="@color/white"
-        android:text="Découvrir l\'Artisanat"
-        android:textColor="@color/sahara_gold_dark"
-        android:textSize="16sp"
-        app:cornerRadius="16dp"
+        android:layout_height="88dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="24dp"
+        app:cardBackgroundColor="#1AFFFFFF"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#33FFFFFF"
+        app:strokeWidth="1dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingEnd="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TOZEUR · TATAOUINE"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="GABÈS · DOUZ"
+                    android:textColor="@color/brand_cyan"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnterApp"
+                style="@style/Widget.Asala.Button"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:backgroundTint="@color/terracotta"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:padding="0dp"
+                android:text="→"
+                android:textSize="22sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

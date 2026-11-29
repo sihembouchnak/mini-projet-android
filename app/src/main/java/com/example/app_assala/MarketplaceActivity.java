@@ -31,7 +31,8 @@ import java.util.List;
 public class MarketplaceActivity extends AppCompatActivity implements ProductAdapter.OnProductClickListener {
 
     private static final long HERO_SLIDE_INTERVAL_MS = 5000L;
-    private static final String FACEBOOK_VIDEO_URL = "https://www.facebook.com/share/r/1KHZrTA7WU/";
+    private static final String FACEBOOK_VIDEO_URL =
+            "https://www.facebook.com/reel/1675617794283404/";
     private static final int[] HERO_IMAGES = {
             R.drawable.product_meloufa_tataouine,
             R.drawable.product_poterie_gabes,
@@ -139,7 +140,7 @@ public class MarketplaceActivity extends AppCompatActivity implements ProductAda
                 });
             } else if ("artisan".equalsIgnoreCase(user.getRole())) {
                 binding.btnDashboardAccess.setVisibility(View.VISIBLE);
-                binding.btnDashboardAccess.setText("🎨 Espace Artisan");
+                binding.btnDashboardAccess.setText("Espace Artisan");
                 binding.btnDashboardAccess.setOnClickListener(v -> {
                     startActivity(new Intent(this, ArtisanDashboardActivity.class));
                 });
@@ -152,9 +153,11 @@ public class MarketplaceActivity extends AppCompatActivity implements ProductAda
     }
 
     private void openVideo() {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(FACEBOOK_VIDEO_URL));
+        Uri videoUri = Uri.parse(FACEBOOK_VIDEO_URL);
+        Intent intent = new Intent(Intent.ACTION_VIEW, videoUri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            startActivity(intent);
+            startActivity(Intent.createChooser(intent, "Ouvrir la vidéo"));
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.video_unavailable, Toast.LENGTH_SHORT).show();
         }
@@ -163,6 +166,7 @@ public class MarketplaceActivity extends AppCompatActivity implements ProductAda
     private void showHeroSlide(boolean animate) {
         if (!animate) {
             binding.ivHeroImage.setImageResource(HERO_IMAGES[heroIndex]);
+            binding.ivPageBackground.setImageResource(HERO_IMAGES[heroIndex]);
             binding.tvHeroTitle.setText(HERO_TITLES[heroIndex]);
             binding.tvHeroCaption.setText(HERO_CAPTIONS[heroIndex]);
             binding.tvHeroCounter.setText(String.format(
@@ -177,6 +181,19 @@ public class MarketplaceActivity extends AppCompatActivity implements ProductAda
                 .withEndAction(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     binding.ivHeroImage.setImageResource(HERO_IMAGES[heroIndex]);
+                    binding.ivPageBackground.animate().cancel();
+                    binding.ivPageBackground.animate()
+                            .alpha(0f)
+                            .setDuration(180)
+                            .withEndAction(() -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                binding.ivPageBackground.setImageResource(HERO_IMAGES[heroIndex]);
+                                binding.ivPageBackground.animate()
+                                        .alpha(0.08f)
+                                        .setDuration(520)
+                                        .start();
+                            })
+                            .start();
                     binding.tvHeroTitle.setText(HERO_TITLES[heroIndex]);
                     binding.tvHeroCaption.setText(HERO_CAPTIONS[heroIndex]);
                     binding.tvHeroCounter.setText(String.format(

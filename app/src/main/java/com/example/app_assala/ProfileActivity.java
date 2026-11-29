@@ -31,13 +31,13 @@ public class ProfileActivity extends AppCompatActivity {
 
             if ("admin".equalsIgnoreCase(user.getRole())) {
                 binding.btnOpenDashboard.setVisibility(View.VISIBLE);
-                binding.btnOpenDashboard.setText("🛠️ Console Administrateur");
+                binding.btnOpenDashboard.setText("Console Administrateur");
                 binding.btnOpenDashboard.setOnClickListener(v -> {
                     startActivity(new Intent(this, AdminDashboardActivity.class));
                 });
             } else if ("artisan".equalsIgnoreCase(user.getRole())) {
                 binding.btnOpenDashboard.setVisibility(View.VISIBLE);
-                binding.btnOpenDashboard.setText("🎨 Espace Artisan");
+                binding.btnOpenDashboard.setText("Espace Artisan");
                 binding.btnOpenDashboard.setOnClickListener(v -> {
                     startActivity(new Intent(this, ArtisanDashboardActivity.class));
                 });

@@ -16,7 +16,7 @@
 
     <string name="video_title">Découvrez aussi notre vidéo</string>
     <string name="video_description">Touchez pour la regarder sur Facebook</string>
-    <string name="video_play">Lire la vidéo</string>
+    <string name="video_play">Vidéo du Sud tunisien</string>
     <string name="video_unavailable">Impossible d’ouvrir le lien vidéo.</string>
     <string name="auth_unavailable">La connexion sécurisée n’est pas encore configurée. Utilisez l’accès démo local.</string>
     <string name="auth_demo_notice">Mode démo : les données restent locales et ne sont pas synchronisées.</string>
