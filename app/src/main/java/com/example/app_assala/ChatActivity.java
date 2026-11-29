@@ -3,7 +3,6 @@ package com.example.app_assala;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
@@ -14,32 +13,21 @@ import com.example.app_assala.databinding.ActivityChatBinding;
 import com.example.app_assala.firebase.FirebaseManager;
 import com.example.app_assala.models.Product;
 import com.example.app_assala.models.User;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.firebase.ai.FirebaseAI;
-import com.google.firebase.ai.GenerativeModel;
-import com.google.firebase.ai.java.GenerativeModelFutures;
-import com.google.firebase.ai.java.ChatFutures;
-import com.google.firebase.ai.type.Content;
-import com.google.firebase.ai.type.GenerateContentResponse;
-import com.google.firebase.ai.type.GenerativeBackend;
-import com.google.firebase.ai.type.RequestOptions;
+import com.example.app_assala.firebase.FirebaseDataMapper;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executor;
 
 public class ChatActivity extends AppCompatActivity {
-
-    private static final String TAG = "AsalaChat";
-    private static final String MODEL_NAME = "gemini-2.5-flash";
-
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Executor mainExecutor = command -> mainHandler.post(command);
     private ActivityChatBinding binding;
     private ChatAdapter adapter;
-    private ChatFutures chat;
+    private final List<Product> asalaProducts = new ArrayList<>();
+    private ListenerRegistration productsListener;
     private boolean sending;
 
     @Override
@@ -59,6 +47,8 @@ public class ChatActivity extends AppCompatActivity {
                 "Comment suivre ma commande ?"));
         binding.chipEnglish.setOnClickListener(v -> sendSuggestedMessage(
                 "How can I place an order in English?"));
+        binding.chipProducts.setText("Produits Asala");
+        binding.chipOrder.setText("Panier & commande");
         binding.etMessage.setOnEditorActionListener((textView, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 sendMessage();
@@ -68,10 +58,11 @@ public class ChatActivity extends AppCompatActivity {
         });
 
         adapter.addMessage(new ChatMessage(
-                "أهلاً بك في أصالة 👋 اكتب بالعربية أو الدارجة التونسية، بالعربية، بالفرنسية أو بالإنجليزية.",
+                "أهلاً بك في أصالة 👋 نقدر نجاوبك بالعربية، الدارجة التونسية، الفرنسية أو الإنجليزية.",
                 false));
 
         initializeChatSystem();
+        loadAsalaProducts();
     }
 
     private void sendSuggestedMessage(String message) {
@@ -80,24 +71,24 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private void initializeChatSystem() {
-        binding.tvChatStatus.setText("Assistant IA Asala • Prêt à vous répondre");
+        binding.tvChatStatus.setText("Assistant Asala • Réponses locales disponibles");
         binding.btnSend.setEnabled(true);
+    }
 
-        try {
-            Content instructions = new Content.Builder()
-                    .addText("Tu es Asala, l’assistant d’aide de la boutique culturelle Asala du Sud Tunisien (Tataouine, Tozeur, Gabès, Douz).")
-                    .addText("Aide le client à découvrir les produits (Margoum, Dattes, Poterie, Burnous, Bijoux), passer commande avec paiement à la livraison.")
-                    .addText("Réponds toujours dans la même langue que la question : arabe littéraire, darja tunisienne, français ou anglais.")
-                    .addText("Pour une demande en darja tunisienne, emploie un arabe tunisien naturel et accessible.")
-                    .addText("Garde des réponses courtes, utiles, chaleureuses et sans inventer des prix ou stocks inconnus.")
-                    .build();
-
-            GenerativeModel model = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                    .generativeModel(MODEL_NAME, null, null, null, null, instructions, new RequestOptions());
-            chat = GenerativeModelFutures.from(model).startChat();
-        } catch (Exception e) {
-            Log.w(TAG, "Firebase AI non disponible, mode Assistant Asala activé", e);
-        }
+    private void loadAsalaProducts() {
+        if (productsListener != null) productsListener.remove();
+        productsListener = FirebaseFirestore.getInstance().collection("Products")
+                .addSnapshotListener((snapshot, error) -> {
+                    asalaProducts.clear();
+                    if (snapshot != null) {
+                        for (DocumentSnapshot document : snapshot.getDocuments()) {
+                            asalaProducts.add(FirebaseDataMapper.toProduct(document));
+                        }
+                    }
+                    if (asalaProducts.isEmpty()) {
+                        asalaProducts.addAll(FirebaseManager.getInstance().getProducts());
+                    }
+                });
     }
 
     private void sendMessage() {
@@ -113,36 +104,6 @@ public class ChatActivity extends AppCompatActivity {
         binding.btnSend.setEnabled(false);
         binding.progressChat.setVisibility(View.VISIBLE);
 
-        if (chat != null) {
-            try {
-                Content prompt = new Content.Builder().setRole("user").addText(message).build();
-                ListenableFuture<GenerateContentResponse> response = chat.sendMessage(prompt);
-                Futures.addCallback(response, new FutureCallback<GenerateContentResponse>() {
-                    @Override
-                    public void onSuccess(GenerateContentResponse result) {
-                        if (isFinishing() || isDestroyed()) return;
-                        String answer = result.getText();
-                        if (answer == null || answer.trim().isEmpty()) {
-                            answer = generateSmartAsalaReply(message);
-                        }
-                        adapter.addMessage(new ChatMessage(answer, false));
-                        finishSending();
-                    }
-
-                    @Override
-                    public void onFailure(Throwable error) {
-                        Log.w(TAG, "Firebase AI call failed, using Asala local AI", error);
-                        if (isFinishing() || isDestroyed()) return;
-                        adapter.addMessage(new ChatMessage(generateSmartAsalaReply(message), false));
-                        finishSending();
-                    }
-                }, mainExecutor);
-                return;
-            } catch (Exception e) {
-                Log.w(TAG, "Chat error, using fallback", e);
-            }
-        }
-
         mainHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
             adapter.addMessage(new ChatMessage(generateSmartAsalaReply(message), false));
@@ -153,9 +114,24 @@ public class ChatActivity extends AppCompatActivity {
     private String generateSmartAsalaReply(String input) {
         String lower = input.toLowerCase(Locale.ROOT);
         boolean usesArabic = containsArabic(input)
-                || lower.matches(".*\\b(ch|chk|chnou|chnow|ahla|ahla|barsha|nheb|besh|taw|marhba|bricha|salam|slama|hamdullah|ch7al|barcha|win)\\b.*");
-        boolean usesFrench = lower.matches(".*\\b(bonjour|salut|merci|commande|livraison|prix|produit|artisan|catalogue|bonjour|comment|quel|quelle|où|suis)\\b.*");
-        boolean usesEnglish = lower.matches(".*\\b(hello|hi|thanks|thank|order|delivery|price|product|artisan|catalog|where|how|what|which|help)\\b.*");
+                || lower.contains("nheb") || lower.contains("chnowa") || lower.contains("chnou")
+                || lower.contains("besh") || lower.contains("barsha") || lower.contains("win")
+                || lower.contains("ahla") || lower.contains("marhba") || lower.contains("3and")
+                || lower.contains("taw") || lower.contains("panier") || lower.contains("sami");
+        boolean usesFrench = lower.matches(".*\\b(bonjour|salut|merci|commande|livraison|prix|produit|artisan|catalogue|comment|quel|quelle|où|suis|panier|paiement|livrer)\\b.*");
+        boolean usesEnglish = lower.matches(".*\\b(hello|hi|thanks|thank|order|delivery|price|product|artisan|catalog|where|how|what|which|help|cart|payment)\\b.*");
+
+        if (lower.contains("panier") || lower.contains("cart") || lower.contains("سلة")) {
+            if (usesEnglish) return "Open a product and tap “Ajouter au panier”. Review quantities and the total in the cart, then confirm your checkout.";
+            if (usesFrench) return "Touchez un produit puis « Ajouter au panier ». Vous pouvez ensuite consulter les quantités, le total et confirmer la commande.";
+            return "إضغط على أي منتج ثم « Ajouter au panier ». بعد تدخل للسلة تشوف الكمية والمبلغ الكل وتأكد الطلب.";
+        }
+
+        if (lower.contains("paiement") || lower.contains("payement") || lower.contains("payment") || lower.contains("دفع")) {
+            if (usesEnglish) return "Asala currently accepts cash on delivery. Enter your address and Tunisian phone number during checkout.";
+            if (usesFrench) return "Le paiement disponible sur Asala est actuellement le paiement à la livraison. Renseignez votre adresse et votre numéro tunisien au checkout.";
+            return "الدفع متاح حاليا عند الاستلام. املي عنوانك ورقم التلفون التونسي كي تعمل تأكيد الطلب.";
+        }
 
         if (lower.contains("produit") || lower.contains("voir") || lower.contains("connai") || lower.contains("catalog") || lower.contains("منتج") || lower.contains("سلع")) {
             if (usesEnglish) {
@@ -215,7 +191,8 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private void appendProductSuggestions(StringBuilder reply) {
-        List<Product> products = FirebaseManager.getInstance().getProducts();
+        List<Product> products = asalaProducts.isEmpty()
+                ? FirebaseManager.getInstance().getProducts() : asalaProducts;
         int count = 0;
         for (Product product : products) {
             if (count >= 4) break;
@@ -238,5 +215,20 @@ public class ChatActivity extends AppCompatActivity {
         if (adapter.getItemCount() > 0) {
             binding.rvChat.post(() -> binding.rvChat.scrollToPosition(adapter.getItemCount() - 1));
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        loadAsalaProducts();
+    }
+
+    @Override
+    protected void onStop() {
+        if (productsListener != null) {
+            productsListener.remove();
+            productsListener = null;
+        }
+        super.onStop();
     }
 }

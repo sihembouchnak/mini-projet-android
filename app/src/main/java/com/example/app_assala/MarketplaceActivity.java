@@ -94,6 +94,7 @@ public class MarketplaceActivity extends AppCompatActivity implements ProductAda
         });
 
         binding.cardVideo.setOnClickListener(v -> openVideo());
+        binding.cardFacebookVideo.setOnClickListener(v -> openVideo());
         binding.cardCulture.setOnClickListener(v ->
                 startActivity(new Intent(this, CultureActivity.class)));
         binding.cardAssistant.setOnClickListener(v ->

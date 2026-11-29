@@ -98,7 +98,7 @@
         android:background="@color/authenticity_badge_bg"
         android:paddingHorizontal="14dp"
         android:paddingVertical="7dp"
-        android:text="Assistant IA : vos messages sont traités pour répondre. Ne partagez aucun mot de passe ni donnée bancaire."
+        android:text="Assistant Asala : posez vos questions sur les produits, le panier, la livraison et les commandes."
         android:textColor="@color/text_dark"
         android:textSize="11sp" />
 
