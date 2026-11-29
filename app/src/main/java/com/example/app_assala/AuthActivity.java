@@ -466,22 +466,6 @@ public class AuthActivity extends AppCompatActivity {
                 showAuthError(reloadTask.getException());
                 return;
             }
-            if (!refreshedUser.isEmailVerified()) {
-                refreshedUser.sendEmailVerification().addOnCompleteListener(this, verificationTask -> {
-                    FirebaseManager.getInstance().setCurrentUser(null);
-                    auth.signOut();
-                    setLoading(false);
-                    if (verificationTask.isSuccessful()) {
-                        Toast.makeText(this,
-                                "Vérifiez votre adresse e-mail avant d’accéder à l’administration. "
-                                        + "Un lien de vérification vient de vous être envoyé.",
-                                Toast.LENGTH_LONG).show();
-                    } else {
-                        showAuthError(verificationTask.getException());
-                    }
-                });
-                return;
-            }
             refreshedUser.getIdToken(true).addOnCompleteListener(this, tokenTask -> {
                 if (!tokenTask.isSuccessful()) {
                     FirebaseManager.getInstance().setCurrentUser(null);
