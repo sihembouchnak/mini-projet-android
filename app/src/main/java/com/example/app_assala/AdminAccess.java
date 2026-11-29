@@ -8,6 +8,6 @@ public final class AdminAccess {
     }
 
     public static boolean isConfiguredAdmin(String email) {
-        return email != null && ADMIN_EMAIL.equals(email.trim());
+        return email != null && ADMIN_EMAIL.equalsIgnoreCase(email.trim());
     }
 }

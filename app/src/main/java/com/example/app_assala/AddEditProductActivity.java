@@ -15,6 +15,7 @@ import com.example.app_assala.firebase.FirebaseManager;
 import com.example.app_assala.models.Product;
 import com.example.app_assala.models.User;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
@@ -34,7 +35,9 @@ public class AddEditProductActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         User user = FirebaseManager.getInstance().getCurrentUser();
-        if (user == null || !"artisan".equals(user.getRole())) {
+        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || !"artisan".equals(user.getRole())
+                || firebaseUser == null || !user.getUid().equals(firebaseUser.getUid())) {
             Toast.makeText(this, R.string.access_denied, Toast.LENGTH_SHORT).show();
             finish();
             return;
@@ -145,9 +148,14 @@ public class AddEditProductActivity extends AppCompatActivity {
         binding.tilImage.setError(null);
 
         User currentUser = FirebaseManager.getInstance().getCurrentUser();
-        String currentUid = FirebaseAuth.getInstance().getCurrentUser() != null
-                ? FirebaseAuth.getInstance().getCurrentUser().getUid()
-                : (currentUser != null ? currentUser.getUid() : "artisan_demo");
+        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null || firebaseUser == null
+                || !currentUser.getUid().equals(firebaseUser.getUid())) {
+            Toast.makeText(this, R.string.access_denied, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        String currentUid = firebaseUser.getUid();
         String currentNom = currentUser != null && currentUser.getNom() != null
                 ? currentUser.getNom() : "Artisan Asala";
 

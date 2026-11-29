@@ -14,6 +14,8 @@ import com.example.app_assala.models.Order;
 import com.example.app_assala.models.OrderItem;
 import com.example.app_assala.models.Product;
 import com.example.app_assala.models.User;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -37,7 +39,9 @@ public class ArtisanDashboardActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         User user = FirebaseManager.getInstance().getCurrentUser();
-        if (user == null || !"artisan".equals(user.getRole())) {
+        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || !"artisan".equals(user.getRole())
+                || firebaseUser == null || !user.getUid().equals(firebaseUser.getUid())) {
             Toast.makeText(this, R.string.access_denied, Toast.LENGTH_SHORT).show();
             finish();
             return;
@@ -151,16 +155,11 @@ public class ArtisanDashboardActivity extends AppCompatActivity {
     }
 
     private void advanceOrderStatus(Order order) {
-        String currentStatus = order.getStatus();
-        String nextStatus;
-        if ("En attente".equals(currentStatus)) {
-            nextStatus = "En cours de préparation";
-        } else if ("En cours de préparation".equals(currentStatus)) {
-            nextStatus = "Expédié";
-        } else if ("Expédié".equals(currentStatus)) {
-            nextStatus = "Livré";
-        } else {
-            nextStatus = "Livré";
+        String nextStatus = OrderStatusFlow.nextStatus(order.getStatus());
+        if (nextStatus == null) {
+            Toast.makeText(this, "Cette commande a déjà atteint son statut final.",
+                    Toast.LENGTH_SHORT).show();
+            return;
         }
 
         FirebaseFirestore.getInstance().collection("Orders").document(order.getId())

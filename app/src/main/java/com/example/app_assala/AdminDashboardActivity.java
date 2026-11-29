@@ -24,6 +24,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.SetOptions;
 
@@ -393,6 +394,11 @@ public class AdminDashboardActivity extends AppCompatActivity implements AdminRe
 
     private void showError(Exception error) {
         String message = error == null ? null : error.getLocalizedMessage();
+        if (error instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) error).getCode()
+                == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+            message = "Accès refusé : reconnectez-vous avec le compte administrateur autorisé.";
+        }
         Toast.makeText(this, message == null ? "Opération Firebase impossible." : message,
                 Toast.LENGTH_LONG).show();
     }

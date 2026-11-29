@@ -17,6 +17,8 @@ import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -211,12 +213,15 @@ public class AuthActivity extends AppCompatActivity {
         if (!validateRegistrationCredentials(nom, email, password, confirmPassword)) {
             return;
         }
+        if (AdminAccess.isConfiguredAdmin(email)) {
+            binding.tilEmail.setError(
+                    "Ce compte est réservé à la connexion administrateur. Utilisez l’onglet Admin.");
+            return;
+        }
 
         setLoading(true);
 
-        final String targetRole = AdminAccess.isConfiguredAdmin(email)
-                ? "admin"
-                : ("artisan".equals(selectedPathway) ? "artisan" : "client");
+        final String targetRole = "artisan".equals(selectedPathway) ? "artisan" : "client";
         final String accountStatus = "artisan".equals(targetRole)
                 ? "En attente de validation" : "Actif";
 
@@ -277,12 +282,13 @@ public class AuthActivity extends AppCompatActivity {
                                                String welcomeMessage) {
         setLoading(true);
         firestore.collection("Users").document(profile.getUid())
-                .set(new UserProfile(profile, accountStatus).toMap())
+                .set(new UserProfile(profile, accountStatus).toMap(), SetOptions.merge())
                 .addOnCompleteListener(this, task -> {
                     if (!task.isSuccessful()) {
                         FirebaseManager.getInstance().setCurrentUser(null);
-                        auth.signOut();
                         setLoading(false);
+                        isLoginMode = true;
+                        updateUiMode();
                         showAuthError(task.getException());
                         return;
                     }
@@ -369,45 +375,11 @@ public class AuthActivity extends AppCompatActivity {
     }
 
     private void checkCurrentSession(FirebaseUser firebaseUser) {
+        if (firebaseUser == null) {
+            return;
+        }
         setLoading(true);
-        if (AdminAccess.isConfiguredAdmin(firebaseUser.getEmail())) {
-            promoteConfiguredAdmin(firebaseUser);
-            return;
-        }
-        if ("admin".equals(selectedPathway)) {
-            rejectAdminAccess();
-            return;
-        }
-        firestore.collection("Users").document(firebaseUser.getUid())
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    User profile = snapshot.toObject(User.class);
-                    String status = snapshot.getString("statutCompte");
-                    if (profile == null || profile.getRole() == null || status == null) {
-                        User fallbackUser = new User(firebaseUser.getUid(), "Utilisateur Asala", firebaseUser.getEmail(), selectedPathway, "", "Tataouine", "", false);
-                        FirebaseManager.getInstance().setCurrentUser(fallbackUser);
-                        setLoading(false);
-                        navigateByRole(selectedPathway);
-                        return;
-                    }
-                    if ("Bloqué".equals(status) || "Supprimé".equals(status)
-                            || ("artisan".equals(profile.getRole()) && !"Actif".equals(status))) {
-                        auth.signOut();
-                        setLoading(false);
-                        return;
-                    }
-                    profile.setUid(firebaseUser.getUid());
-                    profile.setEmail(firebaseUser.getEmail());
-                    FirebaseManager.getInstance().setCurrentUser(profile);
-                    setLoading(false);
-                    navigateByRole(profile.getRole());
-                })
-                .addOnFailureListener(this, error -> {
-                    User fallbackUser = new User(firebaseUser.getUid(), "Utilisateur Asala", firebaseUser.getEmail(), selectedPathway, "", "Tataouine", "", false);
-                    FirebaseManager.getInstance().setCurrentUser(fallbackUser);
-                    setLoading(false);
-                    navigateByRole(selectedPathway);
-                });
+        verifyAndRouteUser(firebaseUser);
     }
 
     private void verifyAndRouteUser(FirebaseUser firebaseUser) {
@@ -419,47 +391,56 @@ public class AuthActivity extends AppCompatActivity {
             rejectAdminAccess();
             return;
         }
-
         firestore.collection("Users").document(firebaseUser.getUid())
                 .get()
                 .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.exists()) {
+                        recoverMissingProfile(firebaseUser);
+                        return;
+                    }
                     User profile = snapshot.toObject(User.class);
                     String status = snapshot.getString("statutCompte");
-
-                    if (profile == null || profile.getRole() == null || status == null) {
-                        User fallbackUser = new User(firebaseUser.getUid(), "Utilisateur Asala", firebaseUser.getEmail(), selectedPathway, "", "Tataouine", "", false);
-                        FirebaseManager.getInstance().setCurrentUser(fallbackUser);
-                        setLoading(false);
-                        navigateByRole(selectedPathway);
+                    if (profile != null && "artisan".equals(profile.getRole())
+                            && "En attente de validation".equals(status)) {
+                        rejectSession("Votre compte artisan est en attente de validation par l'administrateur.");
                         return;
                     }
-
                     if ("Bloqué".equals(status) || "Supprimé".equals(status)) {
-                        auth.signOut();
-                        setLoading(false);
-                        Toast.makeText(this, "Ce compte est suspendu ou supprimé. Contactez l’administration.", Toast.LENGTH_LONG).show();
+                        rejectSession("Ce compte est suspendu ou supprimé. Contactez l’administration.");
                         return;
                     }
-
-                    if ("artisan".equals(profile.getRole()) && !"Actif".equals(status)) {
-                        auth.signOut();
-                        setLoading(false);
-                        Toast.makeText(this, "Votre compte artisan est en attente de validation par l'administrateur.", Toast.LENGTH_LONG).show();
+                    if (!AccountProfilePolicy.canAccessNonAdminProfile(
+                            firebaseUser.getUid(), firebaseUser.getEmail(), profile, status)) {
+                        rejectSession("Le profil de ce compte est incomplet ou invalide. Contactez l’administration.");
                         return;
                     }
-
-                    profile.setUid(firebaseUser.getUid());
-                    profile.setEmail(firebaseUser.getEmail());
                     FirebaseManager.getInstance().setCurrentUser(profile);
                     setLoading(false);
                     navigateByRole(profile.getRole());
                 })
                 .addOnFailureListener(this, error -> {
-                    User fallbackUser = new User(firebaseUser.getUid(), "Utilisateur Asala", firebaseUser.getEmail(), selectedPathway, "", "Tataouine", "", false);
-                    FirebaseManager.getInstance().setCurrentUser(fallbackUser);
+                    FirebaseManager.getInstance().setCurrentUser(null);
+                    auth.signOut();
                     setLoading(false);
-                    navigateByRole(selectedPathway);
+                    showAuthError(error);
                 });
+    }
+
+    private void recoverMissingProfile(FirebaseUser firebaseUser) {
+        String role = "artisan".equals(selectedPathway) ? "artisan" : "client";
+        String status = "artisan".equals(role) ? "En attente de validation" : "Actif";
+        User recoveredProfile = new User(
+                firebaseUser.getUid(),
+                "Utilisateur Asala",
+                firebaseUser.getEmail(),
+                role,
+                "",
+                "Tataouine",
+                "",
+                false
+        );
+        saveProfileAndOpenMarketplace(recoveredProfile, status,
+                "Profil utilisateur créé. Bienvenue sur Asala.");
     }
 
     private void promoteConfiguredAdmin(FirebaseUser firebaseUser) {
@@ -468,6 +449,46 @@ public class AuthActivity extends AppCompatActivity {
             return;
         }
 
+        firebaseUser.reload().addOnCompleteListener(this, reloadTask -> {
+            FirebaseUser refreshedUser = auth.getCurrentUser();
+            if (!reloadTask.isSuccessful() || refreshedUser == null
+                    || !AdminAccess.isConfiguredAdmin(refreshedUser.getEmail())) {
+                FirebaseManager.getInstance().setCurrentUser(null);
+                auth.signOut();
+                setLoading(false);
+                showAuthError(reloadTask.getException());
+                return;
+            }
+            if (!refreshedUser.isEmailVerified()) {
+                refreshedUser.sendEmailVerification().addOnCompleteListener(this, verificationTask -> {
+                    FirebaseManager.getInstance().setCurrentUser(null);
+                    auth.signOut();
+                    setLoading(false);
+                    if (verificationTask.isSuccessful()) {
+                        Toast.makeText(this,
+                                "Vérifiez votre adresse e-mail avant d’accéder à l’administration. "
+                                        + "Un lien de vérification vient de vous être envoyé.",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        showAuthError(verificationTask.getException());
+                    }
+                });
+                return;
+            }
+            refreshedUser.getIdToken(true).addOnCompleteListener(this, tokenTask -> {
+                if (!tokenTask.isSuccessful()) {
+                    FirebaseManager.getInstance().setCurrentUser(null);
+                    auth.signOut();
+                    setLoading(false);
+                    showAuthError(tokenTask.getException());
+                    return;
+                }
+                openAdminDashboard(refreshedUser);
+            });
+        });
+    }
+
+    private void openAdminDashboard(FirebaseUser firebaseUser) {
         User adminProfile = new User(
                 firebaseUser.getUid(),
                 "Administrateur Asala",
@@ -483,13 +504,15 @@ public class AuthActivity extends AppCompatActivity {
         saveProfileAndOpenMarketplace(adminProfile, "Actif", "Connexion administrateur réussie.");
     }
 
-    private void rejectAdminAccess() {
-        auth.signOut();
+    private void rejectSession(String message) {
         FirebaseManager.getInstance().setCurrentUser(null);
+        auth.signOut();
         setLoading(false);
-        Toast.makeText(this,
-                "Accès réservé au compte administrateur autorisé.",
-                Toast.LENGTH_LONG).show();
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void rejectAdminAccess() {
+        rejectSession("Accès réservé au compte administrateur autorisé.");
     }
 
     private void setLoading(boolean loading) {
@@ -507,6 +530,13 @@ public class AuthActivity extends AppCompatActivity {
     private String getReadableAuthErrorMessage(Exception error) {
         if (error == null) {
             return "Une erreur est survenue. Vérifiez la connexion et réessayez.";
+        }
+
+        if (error instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) error).getCode()
+                == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+            return "Accès refusé par Firebase. Vérifiez que les règles sont déployées "
+                    + "et que vous utilisez le compte administrateur autorisé.";
         }
 
         if (error instanceof FirebaseAuthException) {
