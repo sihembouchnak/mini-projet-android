@@ -1,5 +1,6 @@
 package com.example.app_assala;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
@@ -27,6 +28,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,6 +68,7 @@ public class AdminDashboardActivity extends AppCompatActivity implements AdminRe
 
         binding.tvAdminSub.setText(firebaseUser.getEmail());
         binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnLogout.setOnClickListener(v -> signOutAndReturn());
         binding.rvAdminItems.setLayoutManager(new LinearLayoutManager(this));
         adapter = new AdminRecordAdapter(firebaseUser.getUid(), this);
         binding.rvAdminItems.setAdapter(adapter);
@@ -88,6 +91,7 @@ public class AdminDashboardActivity extends AppCompatActivity implements AdminRe
         });
         selectSection(currentSection);
         listenToStatistics();
+        ensureInitialProducts();
     }
 
     private void selectSection(String collection) {
@@ -142,6 +146,111 @@ public class AdminDashboardActivity extends AppCompatActivity implements AdminRe
                 target.setText(String.valueOf(snapshot.size()));
             }
         }));
+    }
+
+    private void ensureInitialProducts() {
+        firestore.collection("Products").limit(1).get()
+                .addOnSuccessListener(snapshot -> {
+                    if (snapshot != null && !snapshot.isEmpty()) return;
+
+                    WriteBatch batch = firestore.batch();
+                    FirebaseUser admin = auth.getCurrentUser();
+                    String adminId = admin == null ? "" : admin.getUid();
+                    addInitialProduct(batch, "margoum-tataouine",
+                            "Margoum traditionnel de Tataouine", "Tissage traditionnel en laine aux motifs géométriques berbères.",
+                            185.0, 8, "Tissage & Margoum", "Tataouine",
+                            "Lalla Fatma Tataouine", "asset:product_margoum_tataouine", adminId);
+                    addInitialProduct(batch, "dattes-tozeur",
+                            "Dattes Deglet Nour de Tozeur (2 kg)", "Dattes luxueuses récoltées à la main dans les oasis de Tozeur.",
+                            38.0, 50, "Gastronomie & Dattes", "Tozeur",
+                            "Oasis Bio Tozeur", "asset:product_dattes_tozeur", adminId);
+                    addInitialProduct(batch, "poterie-gabes",
+                            "Jarre artisanale en poterie", "Poterie modelée à la main et cuite selon les traditions du Sud.",
+                            68.0, 12, "Poterie", "Gabès",
+                            "Atelier Mokhtar Gabès", "asset:product_poterie_gabes", adminId);
+                    addInitialProduct(batch, "burnous-douz",
+                            "Burnous saharien en laine", "Manteau traditionnel chaud, fait main pour les nuits du Sahara.",
+                            260.0, 4, "Vêtements", "Douz",
+                            "Maison du Burnous Douz", "asset:product_burnous_douz", adminId);
+                    addInitialProduct(batch, "khomsa-argent",
+                            "Pendentif Khomsa en argent 925", "Pendentif traditionnel gravé à la main, symbole de protection.",
+                            125.0, 15, "Bijoux", "Tataouine",
+                            "Bijouterie Zied Tataouine", "asset:product_khomsa_argent", adminId);
+                    addInitialProduct(batch, "henne-gabes",
+                            "Poudre de henné naturel de Gabès", "Henné naturel de l’oasis maritime, récolté puis pilé traditionnellement.",
+                            16.0, 40, "Gastronomie & Dattes", "Gabès",
+                            "Oasis Henné Gabès", "asset:product_henne_gabes", adminId);
+                    addInitialProduct(batch, "chechia",
+                            "Chéchia traditionnelle brodée", "Chéchia en laine foulée, confectionnée à la main.",
+                            45.0, 20, "Vêtements", "Tozeur",
+                            "Atelier Souk El Chaouachine", "asset:product_chechia_tunis", adminId);
+                    addInitialProduct(batch, "miel-tozeur",
+                            "Miel pur de la palmeraie (500 g)", "Miel d’oasis récolté au printemps dans les vergers de dattiers.",
+                            52.0, 25, "Gastronomie & Dattes", "Tozeur",
+                            "Oasis Bio Tozeur", "asset:product_miel_tozeur", adminId);
+                    addInitialProduct(batch, "ghorfia",
+                            "Couverture tissée Ghorfia", "Couverture traditionnelle aux motifs géométriques sahariens.",
+                            140.0, 10, "Tissage & Margoum", "Tataouine",
+                            "Atelier Ghorfia Tataouine", "asset:product_ghorfia_tataouine", adminId);
+                    addInitialProduct(batch, "couscous-gabes",
+                            "Couscous artisanal roulé à la main (3 kg)", "Semoule de blé dur roulée à la main et séchée au soleil de Gabès.",
+                            28.0, 35, "Gastronomie & Dattes", "Gabès",
+                            "Coopérative Féminine Gabès", "asset:product_couscous_gabes", adminId);
+                    addInitialProduct(batch, "huile-matmata",
+                            "Huile d’olive vierge extra de Matmata (1 L)", "Huile extraite à froid à partir des olives des montagnes troglodytes.",
+                            32.0, 60, "Gastronomie & Dattes", "Matmata",
+                            "Pressoir Traditionnel Matmata", "asset:product_huile_olive_matmata", adminId);
+                    addInitialProduct(batch, "sac-cuir-douz",
+                            "Sac artisanal en cuir gravé de Douz", "Sac en cuir naturel tanné végétalement et cousu à la main.",
+                            110.0, 9, "Vêtements", "Douz",
+                            "Maison du Burnous Douz", "asset:product_sac_cuir_douz", adminId);
+                    addInitialProduct(batch, "tressage-palmier",
+                            "Éventail tressé en feuilles de palmier", "Tressage écologique réalisé à la main à partir des ressources de la palmeraie.",
+                            25.0, 30, "Poterie", "Tozeur",
+                            "Artisans Palmier Tozeur", "asset:product_tressage_palmier_tozeur", adminId);
+                    addInitialProduct(batch, "meloufa",
+                            "Meloufa traditionnelle brodée", "Robe traditionnelle féminine brodée pour les fêtes et les mariages.",
+                            195.0, 5, "Vêtements", "Tataouine",
+                            "Atelier Broderie Tataouine", "asset:product_meloufa_tataouine", adminId);
+                    addInitialProduct(batch, "bracelets-argent",
+                            "Bracelets en argent massif gravés", "Paire de bracelets manchette gravés aux motifs géométriques traditionnels.",
+                            165.0, 7, "Bijoux", "Tataouine",
+                            "Bijouterie Zied Tataouine", "asset:product_bracelets_argent", adminId);
+                    addInitialProduct(batch, "bakhour",
+                            "Encens et Bakhour de Tozeur", "Mélange d’aromates sahariens, de bois de santal et de résines.",
+                            22.0, 45, "Gastronomie & Dattes", "Tozeur",
+                            "Parfums d’Orient Tozeur", "asset:product_bakhour_tozeur", adminId);
+
+                    batch.commit()
+                            .addOnSuccessListener(unused ->
+                                    showMessage("Produits initiaux ajoutés au shop."))
+                            .addOnFailureListener(this, this::showError);
+                })
+                .addOnFailureListener(this, this::showError);
+    }
+
+    private void addInitialProduct(WriteBatch batch, String documentId, String name,
+                                   String description, double price, int stock,
+                                   String category, String region, String artisanName,
+                                   String imageUrl, String adminId) {
+        Map<String, Object> values = new HashMap<>();
+        values.put("id", documentId);
+        values.put("name", name);
+        values.put("description", description);
+        values.put("originStory", description);
+        values.put("price", price);
+        values.put("stock", stock);
+        values.put("category", category);
+        values.put("region", region);
+        values.put("artisanId", adminId);
+        values.put("artisanName", artisanName);
+        values.put("imageUrl", imageUrl);
+        values.put("rating", 5.0);
+        values.put("reviewsCount", 0);
+        values.put("isAuthenticBadge", true);
+        values.put("createdAt", FieldValue.serverTimestamp());
+        values.put("updatedAt", FieldValue.serverTimestamp());
+        batch.set(firestore.collection("Products").document(documentId), values);
     }
 
     @Override
@@ -390,6 +499,16 @@ public class AdminDashboardActivity extends AppCompatActivity implements AdminRe
 
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void signOutAndReturn() {
+        FirebaseManager.getInstance().setCurrentUser(null);
+        FirebaseManager.getInstance().clearCart();
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(this, AuthActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void showError(Exception error) {

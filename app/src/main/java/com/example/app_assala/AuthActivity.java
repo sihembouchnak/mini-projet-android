@@ -409,6 +409,13 @@ public class AuthActivity extends AppCompatActivity {
                         rejectSession("Ce compte est suspendu ou supprimé. Contactez l’administration.");
                         return;
                     }
+                    if (profile != null
+                            && ("client".equals(selectedPathway) || "artisan".equals(selectedPathway))
+                            && !selectedPathway.equalsIgnoreCase(profile.getRole())) {
+                        rejectSession("Ce compte appartient à un autre espace. "
+                                + "Sélectionnez l’onglet correspondant à votre rôle.");
+                        return;
+                    }
                     if (!AccountProfilePolicy.canAccessNonAdminProfile(
                             firebaseUser.getUid(), firebaseUser.getEmail(), profile, status)) {
                         rejectSession("Le profil de ce compte est incomplet ou invalide. Contactez l’administration.");
@@ -578,6 +585,9 @@ public class AuthActivity extends AppCompatActivity {
                 return "Erreur réseau. Veuillez vérifier votre connexion Internet.";
             } else if (lower.contains("too many requests") || lower.contains("too-many-requests")) {
                 return "Trop de tentatives. Veuillez réessayer plus tard.";
+            } else if (lower.contains("blocked") || lower.contains("unusual activity")) {
+                return "Firebase a temporairement bloqué les requêtes depuis cet appareil "
+                        + "pour activité inhabituelle. Réessayez plus tard ou utilisez un autre réseau.";
             }
             return rawMsg;
         }

@@ -55,6 +55,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         binding.btnSwitchRole.setOnClickListener(v -> {
             FirebaseManager.getInstance().setCurrentUser(null);
+            FirebaseManager.getInstance().clearCart();
             FirebaseAuth.getInstance().signOut();
             Intent intent = new Intent(this, AuthActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

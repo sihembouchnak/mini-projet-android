@@ -50,6 +50,7 @@ public class ArtisanDashboardActivity extends AppCompatActivity {
         setupHeader(user);
         setupAdapters();
         binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnLogout.setOnClickListener(v -> signOutAndReturn());
         binding.toggleGroupArtisan.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             if (checkedId == R.id.btnViewProducts) {
@@ -173,5 +174,16 @@ public class ArtisanDashboardActivity extends AppCompatActivity {
         String message = error.getLocalizedMessage();
         Toast.makeText(this, message == null ? "Opération Firebase impossible." : message,
                 Toast.LENGTH_LONG).show();
+    }
+
+    private void signOutAndReturn() {
+        removeListeners();
+        FirebaseManager.getInstance().setCurrentUser(null);
+        FirebaseManager.getInstance().clearCart();
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(this, AuthActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }
